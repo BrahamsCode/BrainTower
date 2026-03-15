@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 BRAIN TOWER — Trivia que paga</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Header (always visible) -->
+  <div class="hdr">
+    <div class="logo">BRAIN TOWER</div>
+    <div class="hdr-right">
+      <div class="streak-pill" id="streakPill" style="display:none">🔥 <span id="streakV">0</span></div>
+      <div class="bal-pill" onclick="openShop()">
+        <span>🪙</span>
+        <span class="bal-v" id="balance">1000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HOME SCREEN ===== -->
+  <div class="screen active" id="screenHome">
+    <div class="home-hero">
+      <div class="hero-icon">🧠</div>
+      <div class="hero-title">BRAIN TOWER</div>
+      <div class="hero-sub">Responde preguntas, sube la torre y gana monedas. ¿Qué tan lejos llegarás?</div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="v" id="hPlayed" style="color:var(--cyan)">0</div>
+          <div class="l">Partidas</div>
+        </div>
+        <div class="hero-stat">
+          <div class="v" id="hWon" style="color:var(--lime)">0</div>
+          <div class="l">Ganadas</div>
+        </div>
+        <div class="hero-stat">
+          <div class="v" id="hEarned" style="color:var(--gold)">0</div>
+          <div class="l">Ganado</div>
+        </div>
+      </div>
+
+      <div class="cats">
+        <div class="cats-title">Elige una categoría</div>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+
+      <button class="play-btn" onclick="startGame()">
+        ⚡ JUGAR <span class="cost">50 🪙</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div class="screen" id="screenGame">
+    <div class="game-top">
+      <div class="game-cat" id="gameCat">📚 Cultura</div>
+      <div class="game-level" id="gameLevel">NIVEL 1 / 10</div>
+    </div>
+
+    <div class="ladder" id="ladder"></div>
+    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+
+    <div class="lifelines" id="lifelines">
+      <div class="lifeline" onclick="useLifeline('fifty')">
+        <div class="ico">✂️</div>
+        <div class="nm">50/50</div>
+        <div class="cnt" id="lfFifty">1</div>
+      </div>
+      <div class="lifeline" onclick="useLifeline('skip')">
+        <div class="ico">⏭️</div>
+        <div class="nm">Saltar</div>
+        <div class="cnt" id="lfSkip">1</div>
+      </div>
+      <div class="lifeline" onclick="useLifeline('time')">
+        <div class="ico">⏰</div>
+        <div class="nm">+Tiempo</div>
+        <div class="cnt" id="lfTime">1</div>
+      </div>
+      <div class="lifeline" onclick="useLifeline('hint')">
+        <div class="ico">💡</div>
+        <div class="nm">Pista</div>
+        <div class="cnt" id="lfHint">1</div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-number" id="qNum">PREGUNTA 1 DE 10</div>
+      <div class="q-text" id="qText">Cargando pregunta...</div>
+      <div class="q-prize" id="qPrize">Premio: 20 🪙</div>
+      <div class="answers" id="answers"></div>
+    </div>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div class="screen" id="screenResult">
+    <div class="result-center">
+      <div class="result-icon" id="resIcon">🏆</div>
+      <div class="result-title" id="resTitle">¡INCREÍBLE!</div>
+      <div class="result-sub" id="resSub">Respondiste 10 de 10 correctamente</div>
+      <div class="result-prize" id="resPrize">+500 🪙</div>
+      <div class="result-detail">
+        <div class="result-stat">
+          <div class="v2" id="resCorrect" style="color:var(--lime)">10</div>
+          <div class="l2">Correctas</div>
+        </div>
+        <div class="result-stat">
+          <div class="v2" id="resTime" style="color:var(--cyan)">45s</div>
+          <div class="l2">Tiempo</div>
+        </div>
+        <div class="result-stat">
+          <div class="v2" id="resStreak" style="color:var(--pink)">3</div>
+          <div class="l2">Racha</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="res-btn secondary" onclick="goHome()">🏠 INICIO</button>
+        <button class="res-btn primary" onclick="startGame()">⚡ OTRA VEZ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shop -->
+<div class="overlay" id="shopOverlay">
+  <div class="modal">
+    <button class="modal-x" onclick="closeShop()">✕</button>
+    <div class="modal-t">🪙 TIENDA</div>
+    <div class="modal-s">Monedas y comodines para tu aventura</div>
+
+    <div class="shop-section">
+      <div class="shop-section-t">💰 Monedas</div>
+      <div class="shop-it" onclick="buyCoins(500,0.99)">
+        <div class="shop-l"><span class="shop-e">🪙</span><div><div class="shop-n">Pack Bronce</div><div class="shop-c">500 monedas</div></div></div>
+        <div class="shop-p">S/ 0.99</div>
+      </div>
+      <div class="shop-it" onclick="buyCoins(2500,2.99)">
+        <div class="shop-l"><span class="shop-e">💰</span><div><div class="shop-n">Pack Plata</div><div class="shop-c">2,500 monedas</div></div></div>
+        <div class="shop-p"><span class="shop-badge">🔥 POPULAR</span>S/ 2.99</div>
+      </div>
+      <div class="shop-it" onclick="buyCoins(7000,4.99)">
+        <div class="shop-l"><span class="shop-e">👑</span><div><div class="shop-n">Pack Oro</div><div class="shop-c">7,000 monedas</div></div></div>
+        <div class="shop-p">S/ 4.99</div>
+      </div>
+      <div class="shop-it" onclick="buyCoins(20000,9.99)">
+        <div class="shop-l"><span class="shop-e">💎</span><div><div class="shop-n">Pack Diamante</div><div class="shop-c">20,000 monedas</div></div></div>
+        <div class="shop-p">S/ 9.99</div>
+      </div>
+    </div>
+
+    <div class="shop-section">
+      <div class="shop-section-t">🛡️ Comodines</div>
+      <div class="shop-it" onclick="buyLifeline('fifty',100)">
+        <div class="shop-l"><span class="shop-e">✂️</span><div><div class="shop-n">50/50</div><div class="shop-c">Elimina 2 opciones</div></div></div>
+        <div class="shop-p" style="color:var(--cyan)">100 🪙</div>
+      </div>
+      <div class="shop-it" onclick="buyLifeline('skip',80)">
+        <div class="shop-l"><span class="shop-e">⏭️</span><div><div class="shop-n">Saltar</div><div class="shop-c">Salta una pregunta</div></div></div>
+        <div class="shop-p" style="color:var(--cyan)">80 🪙</div>
+      </div>
+      <div class="shop-it" onclick="buyLifeline('time',60)">
+        <div class="shop-l"><span class="shop-e">⏰</span><div><div class="shop-n">+Tiempo</div><div class="shop-c">+10 segundos</div></div></div>
+        <div class="shop-p" style="color:var(--cyan)">60 🪙</div>
+      </div>
+      <div class="shop-it" onclick="buyLifeline('hint',120)">
+        <div class="shop-l"><span class="shop-e">💡</span><div><div class="shop-n">Pista</div><div class="shop-c">Muestra una ayuda</div></div></div>
+        <div class="shop-p" style="color:var(--cyan)">120 🪙</div>
+      </div>
+    </div>
+
+    <div class="shop-note">💡 Demo — integra Stripe/MercadoPago para pagos reales</div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
